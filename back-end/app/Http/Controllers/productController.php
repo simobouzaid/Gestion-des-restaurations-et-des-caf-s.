@@ -57,23 +57,36 @@ class ProductController extends Controller
     {
         try {
             $validated = $request->validate([
-                'name' => 'required|string|max:255',
-                'prix' => 'required|numeric|min:0',
-                'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+                'name'  => 'required|string|max:255',
+                'prix'  => 'required|numeric|min:0',
+                'type'  => 'nullable|string|max:100',
+                'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             ]);
 
-            $path = null;
-            if ($request->hasFile('image')) {
-                $path = $request->file('image')->store('products', 'public');
-                Log::info('Image stored at: ' . $path);
-            }
+            // $path = null;
+
+            // if ($request->hasFile('image')) {
+            //     $file = $request->file('image');
+
+            //     // Nom unique et sécurisé pour éviter d'écraser une image existante
+            //     $filename = time() . '_' . Str::uuid() . '.' . $file->getClientOriginalExtension();
+
+            //     // Enregistre directement dans public/products
+            //     $destinationPath = public_path('products');
+            //     $file->move($destinationPath, $filename);
+
+            //     // Chemin relatif accessible directement via http://127.0.0.1:8000/products/...
+            //     $path = 'products/' . $filename;
+
+            //     Log::info('Image saved directly to public folder: ' . $path);
+            // }
 
             $produit = Produit::create([
-                'name' => $validated['name'],
-                'prix' => $validated['prix'],
-                'path' => $path,
-                'user_id' => Auth::id()
-                ,'type' => $request->type
+                'name'    => $validated['name'],
+                'prix'    => $validated['prix'],
+                'path'    => '',
+                'user_id' => Auth::id(),
+                'type'    => $validated['type'] ?? $request->type,
             ]);
 
             Log::info('Product created successfully', ['product_id' => $produit->id]);
@@ -81,24 +94,24 @@ class ProductController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Produit créé avec succès',
-                'data' => $produit->fresh()
+                'data'    => $produit->fresh(),
             ], 201);
 
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Validation failed',
-                'errors' => $e->errors()
+                'errors'  => $e->errors(),
             ], 422);
         } catch (\Exception $e) {
             Log::error('Error creating product: ' . $e->getMessage(), [
-                'user_id' => auth()->id(),
-                'trace' => $e->getTraceAsString()
+                'user_id' => Auth::id(),
+                'trace'   => $e->getTraceAsString(),
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'An error occurred while creating the product.'
+                'message' => 'An error occurred while creating the product.',
             ], 500);
         }
     }

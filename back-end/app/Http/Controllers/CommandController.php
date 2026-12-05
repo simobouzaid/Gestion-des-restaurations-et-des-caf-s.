@@ -34,7 +34,7 @@ class CommandController extends Controller
         Command::create([
             'user_id' => $id->user_id,
             'serveur_id' => $id->id,
-            'produit_id' => $request->id,
+            'produit_id' => $request->idProduit,
             'status' => 'nonValider'
         ]);
         return response()->json(['status' => true]);

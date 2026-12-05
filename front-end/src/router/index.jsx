@@ -14,6 +14,9 @@ import CreateServeur from './../component/CreateServeur';
 import ServeurUpdate from '../component/ServeurUpdate';
 import LoginSvr from './../pages/Serveur/LoginSvr';
 import HomeService from '../pages/Serveur/HomeService';
+import Chat from '../pages/chat/chat';
+// import Chat from './../pages/chats/Chat';
+// import Chat from './../pages/chat/Chat';
 
 
 
@@ -28,6 +31,10 @@ export const router = createBrowserRouter([
            {
                 path:'*',
                 element:<NotFouad/>
+            }, 
+           {
+                path:'/chat',
+                element:<Chat/>
             },{
                 path:'/',
                 element:<Home/>
